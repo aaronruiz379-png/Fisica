@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html
+    lang="es"
+>
+<head>
+    <meta
+        charset="UTF-8"
+    >
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    >
+    <meta
+        name="author"
+        content="Aaron Ruiz y Enmanuel Pinto"
+    >
+    <title>
+        Revista Física: Umbral Cuántico
+    </title>
+    
+    <style>
+        /* -------------------------------------------
+        Variables del Sistema (Paleta Sobria)
+        -------------------------------------------
+        */
+        :root {
+            --bg-color: #121212;
+            --slide-bg: #1c1c1e;
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --accent-color: #2997ff;
+            --accent-glow: rgba(41, 151, 255, 0.2);
+            --border-color: #333336;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --transition-speed: 0.8s;
+            --fade-speed: 0.6s;
+        }
+
+        /* -------------------------------------------
+        Reset y Configuración Base
+        -------------------------------------------
+        */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* -------------------------------------------
+        Contenedor Principal de la Presentación
+        -------------------------------------------
+        */
+        #presentation-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            max-height: 800px;
+            background-color: var(--slide-bg);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* -------------------------------------------
+        Estilos de las Diapositivas (Slides)
+        -------------------------------------------
+        */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 8%;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(60px);
+            transition: opacity var(--transition-speed) ease,
+                        transform var(--transition-speed) cubic-bezier(0.25, 1, 0.5, 1),
+                        visibility var(--transition-speed);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide.previous {
+            transform: translateX(-60px);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* -------------------------------------------
+        Animaciones Secuenciales (Fade-in elements)
+        -------------------------------------------
+        */
+        .anim-element {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity var(--fade-speed) ease, 
+                        transform var(--fade-speed) ease;
+        }
+
+        .slide.active .anim-element {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Clases de retraso para efecto en cascada */
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+        .delay-6 { transition-delay: 0.6s; }
+
+        /* -------------------------------------------
+        Tipografía y Elementos de Texto
+        -------------------------------------------
+        */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            background: linear-gradient(90deg, #fff, #a1a1a6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--accent-color);
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 1.2rem;
+        }
+
+        /* -------------------------------------------
+        Listas y Elementos de Bloque
+        -------------------------------------------
+        */
+        ul {
+            list-style-type: none;
+            margin-left: 0;
+            margin-bottom: 1.5rem;
+        }
+
+        li {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        li::before {
+            content: "•";
+            color: var(--accent-color);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1.5rem;
+            margin: 2rem 0;
+            font-style: italic;
+            font-size: 1.3rem;
+            background: var(--accent-glow);
+            padding: 1.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* -------------------------------------------
+        Ecuaciones Matemáticas (Diseño Científico)
+        -------------------------------------------
+        */
+        .math-equation {
+            display: block;
+            text-align: center;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 1.8rem;
+            color: var(--text-main);
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-color);
+            letter-spacing: 0.05em;
+        }
+
+        /* -------------------------------------------
+        Tablas (Para la sección de Umbral)
+        -------------------------------------------
+        */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background-color: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* -------------------------------------------
+        Controles de Navegación (Botones)
+        -------------------------------------------
+        */
+        #controls {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 50px;
+            height: 50px;
+            border-radius: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* -------------------------------------------
+        Indicador de Progreso
+        -------------------------------------------
+        */
+        #progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.4s ease;
+            z-index: 100;
+        }
+        
+        #slide-counter {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            font-size: 1rem;
+            color: var(--text-muted);
+            z-index: 100;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* -------------------------------------------
+        Diseño de la Portada
+        -------------------------------------------
+        */
+        .cover-slide {
+            text-align: center;
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+        
+        .cover-subtitle {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        .authors-box {
+            margin-top: 4rem;
+            padding: 1.5rem 3rem;
+            background-color: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        /* -------------------------------------------
+        Ajustes para Pantallas Móviles (Responsive)
+        -------------------------------------------
+        */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.8rem; }
+            h3 { font-size: 1.3rem; }
+            p, li { font-size: 1rem; }
+            .slide { padding: 8% 5% 25% 5%; }
+            #controls { bottom: 15px; right: 15px; }
+            #slide-counter { bottom: 30px; left: 15px; }
+            .math-equation { font-size: 1.2rem; padding: 1rem; }
+            table, th, td { font-size: 0.9rem; }
+            .authors-box { padding: 1rem; margin-top: 2rem; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div
+        id="presentation-container"
+    >
+        
+        <div
+            class="slide active"
+            id="slide-1"
+        >
+            <div
+                class="cover-slide"
+            >
+                <p
+                    class="cover-subtitle anim-element delay-1"
+                >
+                    Revista de Investigación Física
+                </p>
+                <h1
+                    class="title anim-element delay-2"
+                >
+                    Umbral Cuántico
+                </h1>
+                <p
+                    class="anim-element delay-3"
+                    style="font-size: 1.3rem; margin-bottom: 2rem;"
+                >
+                    El fenómeno físico que fragmentó el determinismo clásico
+                </p>
+                
+                <div
+                    class="authors-box anim-element delay-4"
+                >
+                    <p
+                        style="margin-bottom: 0.5rem; color: var(--text-main);"
+                    >
+                        <strong>
+                            Autores:
+                        </strong>
+                    </p>
+                    <p
+                        style="margin-bottom: 0; font-size: 1.3rem; color: var(--accent-color);"
+                    >
+                        Aaron Ruiz y Enmanuel Pinto
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-2"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                Editorial
+            </h2>
+            <h3
+                class="anim-element delay-2"
+            >
+                El Destello que Transformó la Ciencia
+            </h3>
+            <blockquote
+                class="anim-element delay-3"
+            >
+                Comprender la verdadera naturaleza de la luz requirió derribar certezas que la ciencia decimonónica consideraba absolutas. El efecto fotoeléctrico funcionó como el detonante de una metamorfosis conceptual sin precedentes; no se trató simplemente de un dilema técnico resuelto en laboratorios, sino del nacimiento oficial de la física cuántica.
+            </blockquote>
+            <p
+                class="anim-element delay-4"
+            >
+                A través de esta investigación, analizamos cómo la demostración de que la radiación interactúa en forma de paquetes energéticos discretos obligó a la comunidad científica a abandonar la visión puramente continua del electromagnetismo clásico, reconfigurando para siempre las bases de la física contemporánea.
+            </p>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-3"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                Crónica Histórica
+            </h2>
+            <h3
+                class="anim-element delay-2"
+            >
+                El Debate entre Ondas y Corpúsculos
+            </h3>
+            <ul>
+                <li
+                    class="anim-element delay-3"
+                >
+                    Durante siglos, la física se dividió entre quienes concebían la luz como un flujo de partículas microscópicas y quienes defendían su carácter puramente ondulatorio.
+                </li>
+                <li
+                    class="anim-element delay-4"
+                >
+                    El modelo de ondas logró imponerse provisionalmente gracias a las ecuaciones de Maxwell, que describían la luz como una perturbación electromagnética continua.
+                </li>
+                <li
+                    class="anim-element delay-5"
+                >
+                    Sin embargo, este paradigma ondulatorio chocó con una barrera insuperable al intentar explicar la interacción de la radiación de alta frecuencia con metales.
+                </li>
+            </ul>
+
+            <h3
+                class="anim-element delay-6"
+            >
+                Heinrich Hertz y la Observación Inicial
+            </h3>
+            <ul>
+                <li
+                    class="anim-element delay-6"
+                >
+                    En 1887, Heinrich Hertz documentó un comportamiento anómalo al investigar ondas electromagnéticas. Detectó que los arcos eléctricos aumentaban su intensidad con luz ultravioleta.
+                </li>
+            </ul>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-4"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                El Nacimiento de los Cuantos
+            </h2>
+            <h3
+                class="anim-element delay-2"
+            >
+                Max Planck y la Cuantificación de la Energía
+            </h3>
+            <p
+                class="anim-element delay-3"
+            >
+                Para dar respuesta a las anomalías de la radiación térmica en cuerpos negros, Max Planck propuso un cambio de perspectiva radical en el año 1900.
+            </p>
+            <ul>
+                <li
+                    class="anim-element delay-4"
+                >
+                    Introdujo la hipótesis de que el intercambio energético no ocurre de forma fluida, sino mediante porciones indivisibles denominadas <strong>cuantos</strong>.
+                </li>
+            </ul>
+            
+            <div
+                class="math-equation anim-element delay-5"
+            >
+                E = h &middot; f
+            </div>
+            
+            <p
+                class="anim-element delay-6"
+            >
+                Donde la constante <i>h</i> (Constante de Planck) representa el factor de proporcionalidad elemental del tejido microscópico, y <i>f</i> es la frecuencia de oscilación.
+            </p>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-5"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                El Gran Salto
+            </h2>
+            <h3
+                class="anim-element delay-2"
+            >
+                La Tesis Cuántica de Albert Einstein (1905)
+            </h3>
+            <ul>
+                <li
+                    class="anim-element delay-3"
+                >
+                    Einstein extendió la premisa matemática de Planck asignándole una propiedad física real y tangible a la luz.
+                </li>
+                <li
+                    class="anim-element delay-4"
+                >
+                    Postuló que la luz viaja como un enjambre de paquetes concentrados de energía localizada (fotones).
+                </li>
+                <li
+                    class="anim-element delay-5"
+                >
+                    Bajo esta perspectiva, un cuanto de luz impacta directamente sobre un electrón atómico, transfiriéndole instantáneamente su energía neta en un choque individual.
+                </li>
+            </ul>
+            
+            <h3
+                class="anim-element delay-6"
+            >
+                El Premio Nobel
+            </h3>
+            <p
+                class="anim-element delay-6"
+            >
+                Esta aportación crucial a las teorías atómicas motivó que la Academia Sueca le otorgara formalmente el Premio Nobel de Física en el año 1921.
+            </p>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-6"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                Análisis Técnico y Matemático
+            </h2>
+            <h3
+                class="anim-element delay-2"
+            >
+                Ecuación del Efecto Fotoeléctrico
+            </h3>
+            <p
+                class="anim-element delay-3"
+            >
+                El balance energético estricto durante la colisión entre el fotón incidente y el electrón expulsado se define matemáticamente como:
+            </p>
+            
+            <div
+                class="math-equation anim-element delay-4"
+            >
+                h &middot; f = &Phi; + K<sub>max</sub>
+            </div>
+            
+            <p
+                class="anim-element delay-5"
+            >
+                En esta expresión, el término <strong>&Phi;</strong> (Phi) representa la función de trabajo del metal expuesto, y <strong>K<sub>max</sub></strong> es la energía cinética máxima.
+            </p>
+
+            <h3
+                class="anim-element delay-6"
+            >
+                Dependencia con la Longitud de Onda
+            </h3>
+            <div
+                class="math-equation anim-element delay-6"
+            >
+                E = (h &middot; c) / &lambda;
+            </div>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-7"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                Criterios de Umbral
+            </h2>
+            
+            <table
+                class="anim-element delay-2"
+            >
+                <thead>
+                    <tr>
+                        <th>
+                            Parámetro
+                        </th>
+                        <th>
+                            Interpretación Cuántica
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        class="anim-element delay-3"
+                    >
+                        <td>
+                            <strong>Frecuencia Umbral (f<sub>0</sub>)</strong>
+                        </td>
+                        <td>
+                            Valor frecuencial mínimo por debajo del cual es imposible liberar electrones.
+                        </td>
+                    </tr>
+                    <tr
+                        class="anim-element delay-4"
+                    >
+                        <td>
+                            <strong>Función de Trabajo (&Phi;)</strong>
+                        </td>
+                        <td>
+                            Umbral mínimo de ligadura propio de cada elemento químico conductor.
+                        </td>
+                    </tr>
+                    <tr
+                        class="anim-element delay-5"
+                    >
+                        <td>
+                            <strong>Rol de la Intensidad</strong>
+                        </td>
+                        <td>
+                            Modificar el brillo no altera el potencial cinético individual, solo eleva la cantidad de cargas expulsadas.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-8"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                Fronteras de la Mecánica Cuántica
+            </h2>
+            
+            <h3
+                class="anim-element delay-2"
+            >
+                Principio de Incertidumbre de Heisenberg
+            </h3>
+            <ul>
+                <li
+                    class="anim-element delay-3"
+                >
+                    Determina que existen magnitudes conjugadas que no admiten determinación simultánea exacta.
+                </li>
+                <li
+                    class="anim-element delay-4"
+                >
+                    Intentar localizar la posición de una partícula altera la precisión de su momento lineal.
+                </li>
+            </ul>
+
+            <h3
+                class="anim-element delay-5"
+            >
+                Relación de De Broglie
+            </h3>
+            <p
+                class="anim-element delay-6"
+            >
+                Louis de Broglie generalizó la dualidad onda-partícula hacia toda la materia. Cuerpos con masa y velocidad poseen una manifestación ondulatoria asociada:
+            </p>
+            <div
+                class="math-equation anim-element delay-6"
+            >
+                &lambda; = h / p
+            </div>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-9"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                Aplicaciones Tecnológicas
+            </h2>
+            <p
+                class="anim-element delay-2"
+            >
+                La viabilidad de controlar flujos eléctricos mediante fotones dio paso a la célula fotoeléctrica:
+            </p>
+            <ul>
+                <li
+                    class="anim-element delay-3"
+                >
+                    <strong>Sistemas Fotovoltaicos:</strong> Paneles solares que transforman radiación en corrientes continuas.
+                </li>
+                <li
+                    class="anim-element delay-4"
+                >
+                    <strong>Sensores de Puertas:</strong> Circuitos que mantienen continuidad eléctrica; al interrumpirse, activan motores.
+                </li>
+                <li
+                    class="anim-element delay-5"
+                >
+                    <strong>Cine Sonoro:</strong> Lectura óptica que traduce modulaciones de luz en impulsos de audio.
+                </li>
+                <li
+                    class="anim-element delay-6"
+                >
+                    <strong>Instrumentación Médica:</strong> Sensores de oxigenación midiendo absorción lumínica.
+                </li>
+            </ul>
+        </div>
+
+        <div
+            class="slide"
+            id="slide-10"
+        >
+            <h2
+                class="anim-element delay-1"
+            >
+                Referencias Consultadas
+            </h2>
+            <ul>
+                <li
+                    class="anim-element delay-2"
+                >
+                    <strong>Einstein, A.</strong> (1905). <i>Sobre un punto de vista heurístico concerniente a la producción y transformación de la luz</i>. Annalen der Physik, 17, 132-148.
+                </li>
+                <li
+                    class="anim-element delay-3"
+                >
+                    <strong>Planck, M.</strong> (1900). <i>Hacia la teoría de la ley de distribución de la energía en el espectro normal</i>. Annalen der Physik, 4, 553.
+                </li>
+                <li
+                    class="anim-element delay-4"
+                >
+                    <strong>Resnick, R., Halliday, D., & Krane, K. S.</strong> (2002). <i>Fundamentos de Física (Vol. 2)</i>. Compañía Editorial Continental.
+                </li>
+                <li
+                    class="anim-element delay-5"
+                >
+                    <strong>Tipler, P. A., & Llewellyn, R. A.</strong> (2008). <i>Física Moderna</i>. Reverté.
+                </li>
+            </ul>
+            <br>
+            <div
+                style="text-align: center; color: var(--text-muted);"
+                class="anim-element delay-6"
+            >
+                <p>
+                    Fin de la Presentación
+                </p>
+            </div>
+        </div>
+
+        <div
+            id="slide-counter"
+        >
+            1 / 10
+        </div>
+        
+        <div
+            id="controls"
+        >
+            <button
+                class="nav-btn"
+                id="btn-prev"
+                aria-label="Anterior"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"
+                    />
+                </svg>
+            </button>
+            <button
+                class="nav-btn"
+                id="btn-next"
+                aria-label="Siguiente"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"
+                    />
+                </svg>
+            </button>
+        </div>
+        
+        <div
+            id="progress-bar"
+        >
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // ----------------------------------------------------
+            // REFERENCIAS DEL DOM
+            // Seleccionamos todos los elementos necesarios para 
+            // manipular la interfaz de la presentación.
+            // ----------------------------------------------------
+            const slides = document.querySelectorAll('.slide');
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const progressBar = document.getElementById('progress-bar');
+            const counter = document.getElementById('slide-counter');
+            
+            // ----------------------------------------------------
+            // ESTADO DE LA PRESENTACIÓN
+            // ----------------------------------------------------
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+            
+            // Variables para eventos táctiles (Gestures en móvil)
+            let touchStartX = 0;
+            let touchEndX = 0;
+            const swipeThreshold = 50;
+
+            /**
+             * Función principal para actualizar la vista
+             * Controla opacidad, transformaciones, clases activas
+             * y cálculos de la barra de progreso inferior.
+             */
+            function updateSlides() {
+                
+                // 1. Actualizar barra de progreso matemáticamente
+                const progress = ((currentSlide) / (totalSlides - 1)) * 100;
+                progressBar.style.width = progress + '%';
+                
+                // 2. Actualizar contador numérico de láminas
+                counter.textContent = (currentSlide + 1) + ' / ' + totalSlides;
+
+                // 3. Evaluar y asignar clases a cada diapositiva
+                slides.forEach((slide, index) => {
+                    
+                    // Limpiar clases previas para reiniciar animaciones
+                    slide.classList.remove('active', 'previous');
+                    
+                    if (index === currentSlide) {
+                        // Diapositiva actual (se muestra)
+                        slide.classList.add('active');
+                    } else if (index < currentSlide) {
+                        // Diapositivas pasadas (se mueven a la izquierda y se ocultan)
+                        slide.classList.add('previous');
+                    }
+                    // Las futuras no llevan clase extra (se quedan a la derecha preparadas)
+                });
+                
+                // 4. Actualizar estado visual de los botones de navegación
+                // Deshabilitar botón de retroceso en la primera lámina
+                if (currentSlide === 0) {
+                    btnPrev.style.opacity = '0.3';
+                    btnPrev.style.cursor = 'default';
+                } else {
+                    btnPrev.style.opacity = '1';
+                    btnPrev.style.cursor = 'pointer';
+                }
+                
+                // Deshabilitar botón de avance en la última lámina
+                if (currentSlide === totalSlides - 1) {
+                    btnNext.style.opacity = '0.3';
+                    btnNext.style.cursor = 'default';
+                } else {
+                    btnNext.style.opacity = '1';
+                    btnNext.style.cursor = 'pointer';
+                }
+            }
+
+            /**
+             * Método para avanzar a la siguiente diapositiva
+             * Solo se ejecuta si no estamos en la última.
+             */
+            function nextSlide() {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    updateSlides();
+                }
+            }
+
+            /**
+             * Método para retroceder a la diapositiva anterior
+             * Solo se ejecuta si no estamos en la primera.
+             */
+            function prevSlide() {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateSlides();
+                }
+            }
+
+            // ----------------------------------------------------
+            // ASIGNACIÓN DE EVENTOS (LISTENERS)
+            // ----------------------------------------------------
+
+            // 1. Eventos de Botones de la Interfaz (Clics / Toques)
+            btnNext.addEventListener('click', nextSlide);
+            btnPrev.addEventListener('click', prevSlide);
+
+            // 2. Eventos de Teclado (Flechas direccionales y Espacio)
+            document.addEventListener('keydown', (event) => {
+                // Prevenir comportamiento por defecto si es necesario
+                if (event.key === 'ArrowRight' || event.key === ' ') {
+                    nextSlide();
+                } else if (event.key === 'ArrowLeft') {
+                    prevSlide();
+                }
+            });
+
+            // 3. Eventos Táctiles (Swipe en Celulares / Aplicación Koder)
+            const presentationContainer = document.getElementById('presentation-container');
+            
+            // Capturar la posición inicial al tocar la pantalla
+            presentationContainer.addEventListener('touchstart', (event) => {
+                touchStartX = event.changedTouches[0].screenX;
+            }, { passive: true });
+
+            // Capturar la posición final al soltar el dedo
+            presentationContainer.addEventListener('touchend', (event) => {
+                touchEndX = event.changedTouches[0].screenX;
+                handleSwipeGesture();
+            }, { passive: true });
+
+            /**
+             * Lógica matemática para determinar si el usuario
+             * realizó un deslizamiento (swipe) intencional.
+             */
+            function handleSwipeGesture() {
+                // Calcular distancia del recorrido del dedo
+                const distance = touchEndX - touchStartX;
+                
+                if (distance < -swipeThreshold) {
+                    // Si el recorrido negativo supera el umbral, deslizó a la izquierda (Siguiente)
+                    nextSlide();
+                }
+                
+                if (distance > swipeThreshold) {
+                    // Si el recorrido positivo supera el umbral, deslizó a la derecha (Anterior)
+                    prevSlide();
+                }
+            }
+
+            // Llamada inicial para configurar la primera vista al cargar la página
+            updateSlides();
+            
+        });
+    </script>
+</body>
+</html>
